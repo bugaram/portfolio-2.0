@@ -1,0 +1,35 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.playwright/
+.taste-skill/
+
+# Local artifacts and machine-specific files
+.vercel/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.temp
+*.cache
+*.swp
+*.bak
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+
+# Private credentials
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+serviceAccountKey.json
