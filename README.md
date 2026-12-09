@@ -79,6 +79,8 @@ O comando `npm run dev` inicia o frontend e a API juntos. Abra o endereço exibi
 
 A API e o site rodam no mesmo serviço. O ponto de entrada é `server/index.mjs`: `server/routes/` associa URLs a respostas, `server/services/` consulta GitHub, Discord, Spotify e provedores de letras, e `server/lib/` reúne cache, HTTP e arquivos estáticos. No frontend, `src/lib/api.ts` chama `/api`; os hooks em `src/hooks/` cuidam de estado, atualização e cancelamento. As credenciais ficam no servidor.
 
+A presença do Discord chega por um WebSocket único do Lanyard (`server/services/lanyard.mjs`): a conexão é aberta uma vez por processo, responde ao heartbeat e publica cada atualização no cache. Se cair, o servidor reconecta sozinho e, enquanto isso, a API cai para a leitura REST do mesmo Lanyard.
+
 Com as dependências instaladas, encerre o modo de desenvolvimento e execute:
 
 ```sh
