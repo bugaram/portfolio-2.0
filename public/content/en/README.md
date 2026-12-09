@@ -15,7 +15,3 @@ My public repositories are in [projects.md](projects.md). The code is on [GitHub
 ## Files
 
 [Notes](notes.md) · [Media](media.md)
-
-## Audio
-
-![interval.wav](/media/interval.wav)

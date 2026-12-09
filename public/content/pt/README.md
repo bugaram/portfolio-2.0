@@ -15,7 +15,3 @@ Meus repositórios públicos estão em [projects.md](projects.md). O código fic
 ## Arquivos
 
 [Notas](notes.md) · [Mídia](media.md)
-
-## Áudio
-
-![intervalo.wav](/media/interval.wav)
