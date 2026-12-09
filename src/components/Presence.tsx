@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, ArrowsClockwise, MusicNotes, X } from '@phosphor-icons/react';
 import type { Lang, LiveState, Profile } from '../types';
 import { Brand } from './Icons';
-import { Hint } from './ui/tooltip';
+import { usePlaybackPosition } from '../hooks/usePlaybackPosition';
 import { safeUrl } from '../lib/urls';
 
 function format(ms: number) {
@@ -17,23 +17,18 @@ export default function Presence({ profile, live, connected, lang, retryLyrics }
   const pt = lang === 'pt';
   const track = live?.nowPlaying?.isPlaying ? live.nowPlaying : null;
   const discord = live?.discord;
-  const [position, setPosition] = useState(0);
+  const activity = !track ? discord?.activities?.find(item => item.type !== 4 && item.name !== 'Spotify') : undefined;
+  const activityClock = useMemo(() => {
+    const start = activity?.timestamps?.start;
+    const end = activity?.timestamps?.end;
+    return start && end && end > start ? { progressMs: Math.max(0, Date.now() - start), durationMs: end - start } : null;
+  }, [activity]);
+  const position = usePlaybackPosition(track || activityClock);
   const [opened, setOpened] = useState(false);
   const [follow, setFollow] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
   const lyricScroll = useRef<HTMLDivElement>(null);
   const currentVerse = useRef<HTMLParagraphElement>(null);
-  const syncedAt = useRef({ at: performance.now(), position: 0, playing: false });
-  useEffect(() => {
-    syncedAt.current = { at: performance.now(), position: track?.progressMs ?? 0, playing: !!track && track.durationMs > 0 };
-    setPosition(track?.progressMs ?? 0);
-  }, [track]);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (syncedAt.current.playing) setPosition(syncedAt.current.position + performance.now() - syncedAt.current.at);
-    }, 120);
-    return () => clearInterval(timer);
-  }, []);
   useEffect(() => {
     if (!opened) return;
     const previous = document.body.style.overflow;
@@ -41,15 +36,22 @@ export default function Presence({ profile, live, connected, lang, retryLyrics }
     return () => { document.body.style.overflow = previous; };
   }, [opened]);
 
-  const duration = track?.durationMs ?? 0;
+  const duration = track?.durationMs ?? activityClock?.durationMs ?? 0;
   const elapsed = duration ? Math.min(duration, position) : 0;
   const progress = duration ? Math.min(100, elapsed / duration * 100) : 0;
   const status = connected === null ? (pt ? 'Conectando…' : 'Connecting…') : !connected ? (pt ? 'Sem conexão' : 'Disconnected') : !profile.configured.discord ? (pt ? 'Não conectado' : 'Not connected') : ({ online: 'Online', idle: pt ? 'Ausente' : 'Idle', dnd: pt ? 'Não perturbe' : 'Do not disturb', offline: 'Offline' }[discord?.status ?? 'offline']);
-  const artwork = safeUrl(track ? track.artUrl : discord?.avatarUrl || profile.avatarUrl, true);
+  const artwork = safeUrl(track ? track.artUrl : activity?.imageUrl || discord?.avatarUrl || profile.avatarUrl, true);
+  const smallArtwork = safeUrl(activity?.smallImageUrl, true);
+  const brand = track ? 'spotify' : activity?.name.toLowerCase() === 'youtube' ? 'youtube' : 'discord';
+  const activityVerb = activity?.type === 3 ? (pt ? 'Assistindo' : 'Watching') : activity?.type === 2 ? (pt ? 'Ouvindo' : 'Listening to') : activity?.type === 1 ? (pt ? 'Transmitindo' : 'Streaming') : (pt ? 'Jogando' : 'Playing');
+  const activityLinks = activity?.buttons?.flatMap((label, index) => {
+    const url = safeUrl(activity.buttonUrls?.[index], true);
+    return url ? [{ label, url }] : [];
+  }) ?? [];
   const trackUrl = safeUrl(track?.url, true);
-  const title = track?.track || discord?.displayName || discord?.username || profile.name;
+  const title = track?.track || activity?.details || activity?.name || discord?.displayName || discord?.username || profile.name;
   const lines = live?.lyrics?.lines ?? [];
-  const timed = !!live?.lyrics?.synced && duration > 0;
+  const timed = !!track && !!live?.lyrics?.synced && duration > 0;
   let currentLine = -1;
   if (timed) lines.forEach((line, i) => { if (line.time !== null && line.time <= elapsed + 250) currentLine = i; });
 
@@ -73,16 +75,15 @@ export default function Presence({ profile, live, connected, lang, retryLyrics }
 
   return <>
     <div className="presence">
-      <section className="presence-card" data-mode={track ? 'music' : 'discord'} aria-label={track ? `${track.source} · ${track.track}` : `Discord · ${title}`}>
-        {track ? <Hint content={pt ? 'Ver a letra' : 'See lyrics'}><button className="presence-art" onClick={openLyrics} aria-label={pt ? 'Ver a letra' : 'See lyrics'}>{artwork ? <img src={artwork} alt="" onError={event => { event.currentTarget.hidden = true; }} /> : <MusicNotes size={30} />}<span className="presence-badge"><Brand name="spotify" size={14} /></span></button></Hint> : <span className="presence-art"><img src={artwork || '/media/avatar.jpg'} alt="" /><span className="presence-badge"><Brand name="discord" size={14} /></span></span>}
+      <section className="presence-card" data-mode={track ? 'music' : activity ? 'activity' : 'discord'} aria-label={track ? `${track.source} · ${track.track}` : `${activity?.name || 'Discord'} · ${title}`}>
+        {track ? <button className="presence-art" onClick={openLyrics} aria-label={pt ? 'Ver a letra' : 'See lyrics'}>{artwork ? <img src={artwork} alt="" onError={event => { event.currentTarget.hidden = true; }} /> : <MusicNotes size={30} />}<span className="presence-badge"><Brand name="spotify" size={14} /></span></button> : <span className="presence-art"><img src={artwork || '/media/avatar.jpg'} alt="" /><span className="presence-badge">{smallArtwork ? <img src={smallArtwork} alt={activity?.smallText || ''} onError={event => { event.currentTarget.hidden = true; }} /> : <Brand name={brand} size={14} />}</span></span>}
         <div className="presence-info">
-          <div className="presence-source"><Brand name={track ? 'spotify' : 'discord'} size={12} /><span>{track ? (pt ? 'Ouvindo no Spotify' : 'Listening to Spotify') : 'Discord'}</span></div>
-          <Hint content={track ? `${track.track} · ${track.artist}` : discord?.username ? `@${discord.username}` : title}>
-            {track ? <button className="presence-title" onClick={openLyrics}>{title}</button> : <span tabIndex={0} className="presence-title">{title}</span>}
-          </Hint>
-          <p className="presence-meta">{track ? track.artist : status}</p>
+          <div className="presence-source"><Brand name={brand} size={12} /><span>{track ? (pt ? 'Ouvindo no Spotify' : 'Listening to Spotify') : activity ? `${activityVerb} ${activity.name}` : 'Discord'}</span></div>
+          {track ? <button className="presence-title" onClick={openLyrics}>{title}</button> : <span className="presence-title">{title}</span>}
+          <p className="presence-meta">{track ? track.artist : activity ? activity.state || status : status}</p>
           {track?.album && <p className="presence-album">{track.album}</p>}
-          {track && duration > 0 && <div className="presence-timing"><div className="presence-progress" role="progressbar" aria-label={pt ? 'Progresso da música' : 'Track progress'} aria-valuemin={0} aria-valuemax={duration} aria-valuenow={Math.round(elapsed)}><span style={{ width: `${progress}%` }} /></div><span>{format(elapsed)}<span>{format(duration)}</span></span></div>}
+          {(track || activity) && duration > 0 && <div className="presence-timing"><div className="presence-progress" role="progressbar" aria-label={track ? (pt ? 'Progresso da música' : 'Track progress') : (pt ? 'Progresso da atividade' : 'Activity progress')} aria-valuemin={0} aria-valuemax={duration} aria-valuenow={Math.round(elapsed)}><span style={{ width: `${progress}%` }} /></div><span>{format(elapsed)}<span>{format(duration)}</span></span></div>}
+          {activityLinks.length > 0 && <div className="activity-links">{activityLinks.map(({ label, url }) => <a key={label} href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={11} /></a>)}</div>}
         </div>
       </section>
     </div>

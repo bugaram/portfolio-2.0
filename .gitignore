@@ -8,7 +8,7 @@ dist/
 .taste-skill/
 
 # Local artifacts and machine-specific files
-.vercel/
+.railway/
 __pycache__/
 *.py[cod]
 *.log

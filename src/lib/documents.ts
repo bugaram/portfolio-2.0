@@ -1,4 +1,4 @@
-import type { FileId, Lang } from '../types';
+import type { FileId } from '../types';
 
 export const files: { id: FileId; name: string; description: [string, string] }[] = [
   { id: 'readme', name: 'README.md', description: ['Sobre mim', 'About me'] },
@@ -8,10 +8,6 @@ export const files: { id: FileId; name: string; description: [string, string] }[
   { id: 'links', name: 'links.md', description: ['Onde me encontrar', 'Where to find me'] },
 ];
 
-export const primaryFiles = files.filter(file => file.id !== 'notes' && file.id !== 'media');
-
 export function storageRead(key: string, fallback: string) {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 }
-
-export function documentKey(id: FileId, lang: Lang) { return `directory.document.v1.${lang}.${id}`; }
