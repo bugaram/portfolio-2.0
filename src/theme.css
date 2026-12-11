@@ -1,0 +1,48 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+  --frame-ink: #fdfdfb;
+  --page: #f6f6f2;
+  --surface: #fff;
+  --surface-card: #f5f5f2;
+  --surface-raised: #eaeae6;
+  --surface-hover: #dfdfda;
+  --surface-selected: #d6d6d1;
+  --line: #d4d4ce;
+  --line-hover: #aaa9a2;
+  --ink: #20211f;
+  --secondary: #565852;
+  color: var(--ink);
+}
+[data-theme="light"] .site::before {
+  --back-overlay: #ffffffae;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-theme="light"] :is(.frame-nav a,.frame-terminal,.language-switch button,.site-brand > svg,.site .site-footer,.github-intro p,.github-byline a,.stack-trigger span,.profile-stack dd,.contribution-calendar,.contribution-stats dt,.discord-id small,.discord-status,.discord-activity h3,.discord-activity > p,.discord-custom,.presence-meta,.presence-album,.presence-source,.presence-timing > span,.discord-view h1 span,.folio-number,.folio-meta,.folio-heading i,.directory-item span,.directory-list h2,.project-pagination,.site .projects-page .project-total,.site .projects-page .project-filters button,.site .portfolio-page .folio-record p,.page-content p) {
+  color: var(--secondary);
+}
+[data-theme="light"] :is(.frame-nav a:hover,.frame-terminal:hover,.frame-nav [aria-current="page"],.language-switch button[aria-pressed="true"],.project-pagination button,.project-filters button:hover) {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+[data-theme="light"] :is(.contribution-calendar,.discord-pass,.stack-sheet) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+[data-theme="light"] :is(.contribution-calendar h2,.contribution-stats dd,.stack-sheet,.github-byline a:hover,.music-dialog,.inline-verse,.tooltip) { color: var(--ink); }
+[data-theme="light"] .contribution-calendar [data-level="0"] { --cell: #e9eae5; }
+[data-theme="light"] .contribution-calendar [data-level="1"] { --cell: #b7beb0; }
+[data-theme="light"] .contribution-calendar [data-level="2"] { --cell: #899382; }
+[data-theme="light"] .contribution-calendar [data-level="3"] { --cell: #596851; }
+[data-theme="light"] .contribution-calendar [data-level="4"] { --cell: #303e2a; }
+[data-theme="light"] .contribution-cell:is(:hover,:focus-visible,[aria-pressed="true"]) { outline-color: var(--ink); }
+[data-theme="light"] .discord-face { border-color: var(--surface); }
+[data-theme="light"] :is(.stack-trigger,.discord-activity,.site .portfolio-page .folio-heading,.folio-entry,.directory-item,.directory-list h2,.terminal-form) { border-color: var(--line); }
+[data-theme="light"] :is(.site .projects-page .folio-feature,.site .contact-page .directory-lead,.site .projects-page .project-filters button[aria-pressed="true"]) {
+  background: #30332e;
+  color: #fff;
+}
+[data-theme="light"] .site .projects-page .folio-feature :is(.folio-number,.folio-caption,.folio-meta,p) { color: #e1e4dd; }
+[data-theme="light"] :is(.terminal-header,.terminal-count,.terminal-muted,.terminal-line,.terminal-footer,.terminal-form label,.terminal-command > span,.music-eyebrow,.music-dialog-header p,.music-dialog-header a,.lyrics-meta,.music-lyrics p,.inline-next) { color: var(--secondary); }
+[data-theme="light"] :is(.terminal-form input,.terminal-form label > span,.terminal-line a,.terminal-line button,.terminal-suggestions button:hover,.terminal-header button:hover,.music-lyrics.is-synced > p.current,.text-button,.icon-button) { color: var(--ink); }
+[data-theme="light"] .terminal-form input::placeholder { color: var(--secondary); }
+[data-theme="light"] :is(a,button,input,summary):focus-visible { outline-color: #53684d; }

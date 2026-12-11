@@ -12,8 +12,7 @@ export default defineConfig(({ mode }) => {
     // Only VITE_ variables are eligible for the browser bundle.
     server: {
       proxy: { '/api': { target: `http://127.0.0.1:${env.PORT || 8787}`, changeOrigin: true } },
-      // Windows may lock newly written binary assets while the watcher attaches.
-      watch: { ignored: ['**/public/fonts/**', '**/public/media/**'] },
+      watch: { ignored: ['**/public/fonts/**'] },
     },
     build: {
       target: 'es2022',

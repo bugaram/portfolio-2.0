@@ -1,4 +1,4 @@
-import { MusicNotes } from '@phosphor-icons/react';
+import { IconMusic as MusicNotes } from '@tabler/icons-react';
 import type { Lang, LiveState } from '../types';
 import { usePlaybackPosition } from '../hooks/usePlaybackPosition';
 

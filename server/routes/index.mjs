@@ -1,7 +1,7 @@
 import { json } from '../lib/http.mjs';
 import { profile } from './profile.mjs';
 import { state, nowPlaying, discord, lyrics } from './activity.mjs';
-import { githubProfile, githubPinned, githubRepos, githubDetail } from './github.mjs';
+import { githubProfile, githubPinned, githubRepos, githubDetail, githubContributions } from './github.mjs';
 
 const routes = new Map([
   ['/api/health', (req, res) => json(req, res, 200, { ok: true, service: 'portfolio-lite-api' })],
@@ -11,6 +11,7 @@ const routes = new Map([
   ['/api/discord', discord],
   ['/api/lyrics', lyrics],
   ['/api/github/profile', githubProfile],
+  ['/api/github/contributions', githubContributions],
   ['/api/github/pinned', githubPinned],
   ['/api/github/repos', githubRepos],
 ]);

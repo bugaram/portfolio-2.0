@@ -4,9 +4,11 @@
 
 ## Sobre
 
-Meu portfólio reúne os projetos públicos do GitHub, minha atividade no Discord e a música em reprodução. O site tem versões em português e inglês. No terminal, `help` lista os comandos e `open projects` abre os projetos.
+O **Início** mostra meu perfil no GitHub e o calendário de contribuições. Em **Discord** ficam a presença, a atividade e a música em reprodução. A aba **Projetos** permite filtrar os repositórios por linguagem; **Contato** reúne os canais para conversar. O site tem versões em português e inglês. No terminal, `help` lista os comandos e `open projects` abre os projetos.
 
 ## Previews
+
+O botão de sol ou lua no cabeçalho alterna entre os temas claro e escuro. A preferência fica salva no navegador.
 
 <details>
 <summary>Início — desktop</summary>
@@ -96,3 +98,4 @@ No Railway, conecte o repositório ao serviço e configure em **Variables** apen
 
 - **Fontes:** [Space Grotesk](public/fonts/Space-Grotesk-OFL.txt), [DM Sans](public/fonts/DM-Sans-OFL.txt) e [IBM Plex Mono](public/fonts/IBM-Plex-Mono-OFL.txt), distribuídas localmente sob a licença SIL Open Font License.
 - **Ícones de tecnologias:** Simple Icons.
+- **Ícones de interface:** [Tabler Icons](https://tabler.io/icons).

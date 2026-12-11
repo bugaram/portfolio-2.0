@@ -5,8 +5,8 @@ import { useLiveState } from './useLiveState';
 import { useTrackLyrics } from './useTrackLyrics';
 
 const fallbackProfile: Profile = {
-  name: 'ygor', github: 'hidecry', avatarUrl: '/media/avatar.jpg',
-  links: { github: 'https://github.com/hidecry', discord: '', spotify: '', instagram: '' },
+  name: 'Ygor', github: '', avatarUrl: '/media/avatar.jpg',
+  links: { github: '', discord: '', spotify: '', instagram: '' },
   discordServer: 'https://discord.gg/eWmTdV94Dp',
   configured: { github: false, discord: false, spotify: false },
 };

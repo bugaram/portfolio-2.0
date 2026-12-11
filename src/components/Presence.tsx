@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, ArrowsClockwise, MusicNotes, X } from '@phosphor-icons/react';
+import { IconArrowDown as ArrowDown, IconArrowUpRight as ArrowUpRight, IconRefresh as ArrowsClockwise, IconMusic as MusicNotes, IconX as X } from '@tabler/icons-react';
 import type { Lang, LiveState, Profile } from '../types';
 import { Brand } from './Icons';
 import { usePlaybackPosition } from '../hooks/usePlaybackPosition';
@@ -10,13 +10,19 @@ function format(ms: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+export function discordStatus(status: string | undefined, connected: boolean | null, pt: boolean) {
+  if (connected === null) return pt ? 'Conectando…' : 'Connecting…';
+  const labels: Record<string, string> = { online: 'Online', idle: pt ? 'Ausente' : 'Idle', dnd: pt ? 'Não perturbe' : 'Do not disturb', offline: 'Offline' };
+  return (connected && status && labels[status]) || (pt ? 'Presença indisponível' : 'Presence unavailable');
+}
+
 export default function Presence({ profile, live, connected, lang, retryLyrics }: {
   profile: Profile; live: LiveState | null; connected: boolean | null; lang: Lang;
   retryLyrics: () => void;
 }) {
   const pt = lang === 'pt';
-  const track = live?.nowPlaying?.isPlaying ? live.nowPlaying : null;
-  const discord = live?.discord;
+  const track = connected && live?.nowPlaying?.isPlaying ? live.nowPlaying : null;
+  const discord = connected ? live?.discord : undefined;
   const activity = !track ? discord?.activities?.find(item => item.type !== 4 && item.name !== 'Spotify') : undefined;
   const activityClock = useMemo(() => {
     const start = activity?.timestamps?.start;
@@ -39,8 +45,8 @@ export default function Presence({ profile, live, connected, lang, retryLyrics }
   const duration = track?.durationMs ?? activityClock?.durationMs ?? 0;
   const elapsed = duration ? Math.min(duration, position) : 0;
   const progress = duration ? Math.min(100, elapsed / duration * 100) : 0;
-  const status = connected === null ? (pt ? 'Conectando…' : 'Connecting…') : !connected ? (pt ? 'Sem conexão' : 'Disconnected') : !profile.configured.discord ? (pt ? 'Não conectado' : 'Not connected') : ({ online: 'Online', idle: pt ? 'Ausente' : 'Idle', dnd: pt ? 'Não perturbe' : 'Do not disturb', offline: 'Offline' }[discord?.status ?? 'offline']);
-  const artwork = safeUrl(track ? track.artUrl : activity?.imageUrl || discord?.avatarUrl || profile.avatarUrl, true);
+  const status = discordStatus(discord?.status, connected, pt);
+  const artwork = safeUrl(track ? track.artUrl : activity?.imageUrl || discord?.avatarUrl, true);
   const smallArtwork = safeUrl(activity?.smallImageUrl, true);
   const brand = track ? 'spotify' : activity?.name.toLowerCase() === 'youtube' ? 'youtube' : 'discord';
   const activityVerb = activity?.type === 3 ? (pt ? 'Assistindo' : 'Watching') : activity?.type === 2 ? (pt ? 'Ouvindo' : 'Listening to') : activity?.type === 1 ? (pt ? 'Transmitindo' : 'Streaming') : (pt ? 'Jogando' : 'Playing');
@@ -51,6 +57,10 @@ export default function Presence({ profile, live, connected, lang, retryLyrics }
   const trackUrl = safeUrl(track?.url, true);
   const title = track?.track || activity?.details || activity?.name || discord?.displayName || discord?.username || profile.name;
   const lines = live?.lyrics?.lines ?? [];
+  const hasLyrics = !!track && !live?.lyricsLoading && !live?.lyricsError && lines.some(line => line.text.trim());
+  useEffect(() => {
+    if (!hasLyrics && dialog.current?.open) dialog.current.close();
+  }, [hasLyrics]);
   const timed = !!track && !!live?.lyrics?.synced && duration > 0;
   let currentLine = -1;
   if (timed) lines.forEach((line, i) => { if (line.time !== null && line.time <= elapsed + 250) currentLine = i; });
@@ -71,20 +81,23 @@ export default function Presence({ profile, live, connected, lang, retryLyrics }
     return () => { cancelAnimationFrame(frame); observer.disconnect(); };
   }, [currentLine, opened, follow, lines]);
 
-  function openLyrics() { setFollow(true); setOpened(true); dialog.current?.showModal(); }
+  function openLyrics() {
+    if (!hasLyrics) return;
+    setFollow(true); setOpened(true); dialog.current?.showModal();
+  }
+  const Art = hasLyrics ? 'button' : 'span';
 
   return <>
     <div className="presence">
       <section className="presence-card" data-mode={track ? 'music' : activity ? 'activity' : 'discord'} aria-label={track ? `${track.source} · ${track.track}` : `${activity?.name || 'Discord'} · ${title}`}>
-        {track ? <button className="presence-art" onClick={openLyrics} aria-label={pt ? 'Ver a letra' : 'See lyrics'}>{artwork ? <img src={artwork} alt="" onError={event => { event.currentTarget.hidden = true; }} /> : <MusicNotes size={30} />}<span className="presence-badge"><Brand name="spotify" size={14} /></span></button> : <span className="presence-art"><img src={artwork || '/media/avatar.jpg'} alt="" /><span className="presence-badge">{smallArtwork ? <img src={smallArtwork} alt={activity?.smallText || ''} onError={event => { event.currentTarget.hidden = true; }} /> : <Brand name={brand} size={14} />}</span></span>}
+        {track ? <Art className="presence-art" onClick={hasLyrics ? openLyrics : undefined} aria-label={hasLyrics ? (pt ? 'Ver a letra' : 'See lyrics') : undefined}><MusicNotes size={26} />{artwork && <img src={artwork} alt="" onError={event => { event.currentTarget.hidden = true; }} />}</Art> : <span className="presence-art">{artwork ? <img src={artwork} alt="" /> : <Brand name="discord" size={26} />}{smallArtwork && <span className="presence-badge"><img src={smallArtwork} alt={activity?.smallText || ''} /></span>}</span>}
         <div className="presence-info">
           <div className="presence-source"><Brand name={brand} size={12} /><span>{track ? (pt ? 'Ouvindo no Spotify' : 'Listening to Spotify') : activity ? `${activityVerb} ${activity.name}` : 'Discord'}</span></div>
-          {track ? <button className="presence-title" onClick={openLyrics}>{title}</button> : <span className="presence-title">{title}</span>}
+          {hasLyrics ? <button className="presence-title" onClick={openLyrics}>{title}</button> : <span className="presence-title">{title}</span>}
           <p className="presence-meta">{track ? track.artist : activity ? activity.state || status : status}</p>
-          {track?.album && <p className="presence-album">{track.album}</p>}
-          {(track || activity) && duration > 0 && <div className="presence-timing"><div className="presence-progress" role="progressbar" aria-label={track ? (pt ? 'Progresso da música' : 'Track progress') : (pt ? 'Progresso da atividade' : 'Activity progress')} aria-valuemin={0} aria-valuemax={duration} aria-valuenow={Math.round(elapsed)}><span style={{ width: `${progress}%` }} /></div><span>{format(elapsed)}<span>{format(duration)}</span></span></div>}
           {activityLinks.length > 0 && <div className="activity-links">{activityLinks.map(({ label, url }) => <a key={label} href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={11} /></a>)}</div>}
         </div>
+        {(track || activity) && duration > 0 && <div className="playback-line"><time>{format(elapsed)}</time><div className="presence-progress" role="progressbar" aria-label={pt ? 'Progresso da atividade' : 'Activity progress'} aria-valuemin={0} aria-valuemax={duration} aria-valuenow={Math.round(elapsed)}><span style={{ width: `${progress}%` }} /></div><time>{format(duration)}</time></div>}
       </section>
     </div>
 

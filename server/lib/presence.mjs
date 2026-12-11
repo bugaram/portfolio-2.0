@@ -1,7 +1,7 @@
 // Normalização da presença do Lanyard: mesma forma para frames do WebSocket e para a resposta REST.
 function normalizeStatus(v) {
   const s = typeof v === "string" ? v.toLowerCase() : "";
-  return s === "online" || s === "idle" || s === "dnd" ? s : "offline";
+  return ["online", "idle", "dnd", "offline"].includes(s) ? s : "unavailable";
 }
 
 function normalizeActivity(a) {
@@ -52,7 +52,7 @@ function normalizeSpotify(sp) {
 
 export function normalizePresence(p) {
   const raw = Array.isArray(p?.activities) ? p.activities : [];
-  const activities = raw.map(normalizeActivity).filter((a) => a && a.type !== 4 && a.name);
+  const activities = raw.map(normalizeActivity).filter((a) => a && a.name);
   const spotify = normalizeSpotify(p?.spotify);
   const listeningRaw = raw.find((x) => x?.type === 2 || x?.name === "Spotify");
   const listening = spotify?.song ?? (listeningRaw ? (listeningRaw.details ?? listeningRaw.name ?? null) : null);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowUpRight, TerminalWindow, X } from '@phosphor-icons/react';
+import { IconArrowUpRight as ArrowUpRight, IconTerminal2 as TerminalWindow, IconX as X } from '@tabler/icons-react';
 import type { FileId, Lang, LiveState, Profile, Repo } from '../types';
 import { files } from '../lib/documents';
 import { runTerminalCommand, terminalCommands, terminalMark, type TerminalLine } from '../lib/terminal';

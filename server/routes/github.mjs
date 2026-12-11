@@ -1,9 +1,19 @@
 import { GITHUB_USER } from '../config.mjs';
 import { cached } from '../lib/cache.mjs';
 import { json } from '../lib/http.mjs';
+import { getGithubContributions } from '../services/contributions.mjs';
 import { getGithubProfile, getGithubPinned, getGithubRepos, githubRepo } from '../services/github.mjs';
 
 const ttl = 300000;
+
+export async function githubContributions(req, res) {
+  try {
+    const calendar = await cached(`gh-contributions:${GITHUB_USER}`, ttl, getGithubContributions);
+    return json(req, res, 200, calendar, 300, 900);
+  } catch {
+    return json(req, res, 502, { error: 'GitHub calendar unavailable' });
+  }
+}
 
 export async function githubProfile(req, res) {
   const fallbackUrl = `https://github.com/${GITHUB_USER}`;
