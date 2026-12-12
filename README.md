@@ -25,6 +25,13 @@ O botão de sol ou lua no cabeçalho alterna entre os temas claro e escuro. A pr
 </details>
 
 <details>
+<summary>Discord — desktop e mobile</summary>
+
+[Desktop](./previews/discord-desktop.png) · [Mobile](./previews/discord-mobile.png)
+
+</details>
+
+<details>
 <summary>Projetos — desktop</summary>
 
 <a href="./previews/projetos-desktop.png"><img src="./previews/projetos-desktop.png" alt="Página de projetos do portfólio no desktop" width="100%" /></a>

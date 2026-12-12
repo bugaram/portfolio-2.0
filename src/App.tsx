@@ -15,7 +15,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(() => storageRead('directory.language', 'pt') === 'en' ? 'en' : 'pt');
   const [page, setPage] = useState<Page>(currentPage);
   const [terminalOpen, setTerminalOpen] = useState(false);
-  const { profile, live, repos, connected, retryLyrics } = usePortfolio();
+  const { profile, live, repos, connected } = usePortfolio();
   const terminalOpener = useRef<HTMLElement | null>(null);
   const pt = lang === 'pt';
   const home = page === 'home';
@@ -77,8 +77,8 @@ export default function App() {
           </nav>
           <div className="frame-tools"><ThemeSwitch lang={lang} /><button className="frame-terminal" id="dock-terminal" aria-label="Terminal" title="Terminal" onClick={event => openTerminal(event.currentTarget)} aria-haspopup="dialog" aria-expanded={terminalOpen}><TerminalWindow size={18} /></button><div className="language-switch" aria-label={pt ? 'Idioma' : 'Language'}>{(['pt', 'en'] as const).map(value => <button key={value} onClick={() => setLang(value)} aria-label={value === 'pt' ? 'Português' : 'English'} aria-pressed={lang === value}>{value.toUpperCase()}</button>)}</div></div>
         </header>
-        <div key={page} className="frame-stage"><main id="portfolio-content" tabIndex={-1} className={`main-layout ${home ? 'view-home' : 'view-content'}${page === 'projects' || page === 'contact' ? ' view-portfolio' : ''}`} data-enter>
-          {page === 'home' ? <Home profile={profile} lang={lang} /> : page === 'discord' ? <DiscordProfile profile={profile} live={live} connected={connected} lang={lang} retryLyrics={retryLyrics} /> : <PageContent key={page} page={page} lang={lang} repos={repos} profile={profile} />}
+        <div key={page} className="frame-stage"><main id="portfolio-content" tabIndex={-1} className={`main-layout ${home ? 'view-home' : 'view-content'}`}>
+          {page === 'home' ? <Home profile={profile} lang={lang} /> : page === 'discord' ? <DiscordProfile profile={profile} live={live} connected={connected} lang={lang} /> : <PageContent key={page} page={page} lang={lang} repos={repos} profile={profile} />}
         </main></div>
         <footer className="site-footer">© {new Date().getFullYear()} Ygor</footer>
       </div>

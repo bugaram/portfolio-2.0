@@ -3,7 +3,6 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 
 export const TooltipProvider = Primitive.Provider;
 
-// shadcn/ui composition, styled with the directory's monochrome tokens.
 export function Hint({ children, content, side = 'top' }: { children: ReactElement; content: ReactNode; side?: 'top' | 'bottom' | 'left' | 'right' }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {

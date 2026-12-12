@@ -8,13 +8,6 @@
 .github-byline a { display: inline-block; margin-top: 3px; font: .875rem/1.4 'DM Sans',sans-serif; color: #aaa; }
 .github-byline a:hover { color: white; }
 .github-intro p { margin: 18px 0 0; color: #a8a8ab; font: 400 clamp(.92rem,1.2vw,1rem)/1.6 'DM Sans',sans-serif; letter-spacing: -.012em; }
-.profile-stack { border-top: 1px solid #323232; }
-.profile-stack summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; list-style: none; }
-.profile-stack summary::-webkit-details-marker { display: none; }
-.profile-stack strong { font-size: .85rem; }
-.profile-stack .stack-total { margin-left: auto; color: #aaa; font: .7rem var(--mono); }
-.stack-toggle { width: 7px; height: 7px; margin: 0 4px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
-.profile-stack[open] .stack-toggle { transform: rotate(225deg); }
 .profile-stack dl { display: grid; gap: 14px; margin: 4px 0 0 28px; }
 .profile-stack dt { font-weight: 600; font-size: .83rem; }
 .profile-stack dd { margin: 4px 0 0; color: #aaa; font-size: .85rem; line-height: 1.6; }

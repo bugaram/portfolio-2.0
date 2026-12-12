@@ -10,7 +10,6 @@ interface Props {
   live: LiveState | null;
   lang: Lang;
   connected: boolean | null;
-  retryLyrics: () => void;
 }
 
 export default function DiscordProfile(props: Props) {

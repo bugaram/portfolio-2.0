@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { IconArrowDown as ArrowDown, IconArrowUpRight as ArrowUpRight, IconRefresh as ArrowsClockwise, IconMusic as MusicNotes, IconX as X } from '@tabler/icons-react';
+import { IconArrowDown as ArrowDown, IconArrowUpRight as ArrowUpRight, IconMusic as MusicNotes, IconX as X } from '@tabler/icons-react';
 import type { Lang, LiveState, Profile } from '../types';
 import { Brand } from './Icons';
 import { usePlaybackPosition } from '../hooks/usePlaybackPosition';
@@ -16,9 +16,8 @@ export function discordStatus(status: string | undefined, connected: boolean | n
   return (connected && status && labels[status]) || (pt ? 'Presença indisponível' : 'Presence unavailable');
 }
 
-export default function Presence({ profile, live, connected, lang, retryLyrics }: {
+export default function Presence({ profile, live, connected, lang }: {
   profile: Profile; live: LiveState | null; connected: boolean | null; lang: Lang;
-  retryLyrics: () => void;
 }) {
   const pt = lang === 'pt';
   const track = connected && live?.nowPlaying?.isPlaying ? live.nowPlaying : null;
@@ -108,7 +107,7 @@ export default function Presence({ profile, live, connected, lang, retryLyrics }
         <div className="lyrics-panel">
           <div className="lyrics-meta"><span>{live?.lyricsLoading ? (pt ? 'Buscando letra…' : 'Finding lyrics…') : lines.length ? `${timed ? (pt ? 'Sincronizada' : 'Synced') : (pt ? 'Letra completa' : 'Full lyrics')}${live?.lyrics?.provider ? ` · ${live.lyrics.provider}` : ''}` : pt ? 'Letra' : 'Lyrics'}</span>{timed && <span>{format(elapsed)} / {format(duration)}</span>}</div>
           <div ref={lyricScroll} className={`music-lyrics ${timed ? 'is-synced' : ''}`} tabIndex={0} aria-label={pt ? 'Letra da música' : 'Song lyrics'} onWheel={() => setFollow(false)} onTouchMove={() => setFollow(false)} onKeyDown={event => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) setFollow(false); }}>
-            {lines.length ? lines.map((line, i) => <p ref={i === currentLine ? currentVerse : undefined} key={`${i}-${line.time}`} className={i === currentLine ? 'current' : ''} aria-current={i === currentLine ? 'true' : undefined}>{line.text}</p>) : <div className="music-empty" role="status"><MusicNotes size={30} /><p>{!track ? (pt ? 'Nenhuma música tocando agora.' : 'No music playing right now.') : live?.lyricsLoading ? (pt ? 'Buscando a letra desta faixa…' : 'Finding lyrics for this track…') : live?.lyricsError ? (pt ? 'Não foi possível carregar a letra.' : 'Could not load lyrics.') : (pt ? 'Ainda não encontramos a letra desta faixa.' : 'Lyrics are not available for this track yet.')}</p>{track && !live?.lyricsLoading && <button className="text-button" onClick={retryLyrics}><ArrowsClockwise size={14} />{pt ? 'Tentar novamente' : 'Try again'}</button>}</div>}
+            {lines.map((line, i) => <p ref={i === currentLine ? currentVerse : undefined} key={`${i}-${line.time}`} className={i === currentLine ? 'current' : ''} aria-current={i === currentLine ? 'true' : undefined}>{line.text}</p>)}
           </div>
           {timed && !follow && <button className="lyrics-follow" onClick={() => setFollow(true)}><ArrowDown size={13} />{pt ? 'Acompanhar letra' : 'Follow lyrics'}</button>}
         </div>

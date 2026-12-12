@@ -119,7 +119,7 @@ function Contact({ profile, pt }: { profile: Profile; pt: boolean }) {
   </>;
 }
 
-export default function PageContent({ page, lang, repos, profile }: { page: Exclude<Page, 'home'>; lang: Lang; repos: Repo[]; profile: Profile }) {
+export default function PageContent({ page, lang, repos, profile }: { page: Exclude<Page, 'home' | 'discord'>; lang: Lang; repos: Repo[]; profile: Profile }) {
   const pt = lang === 'pt';
   const reduce = useReducedMotion();
   return <motion.section className={`page-content panel portfolio-page ${page}-page`} aria-labelledby="page-title" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }}>

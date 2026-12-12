@@ -1,7 +1,7 @@
 import { DISCORD_USER_ID, LANYARD_WS_URL } from "../config.mjs";
 import { invalidateCache } from "../lib/cache.mjs";
 
-export const PRESENCE_TTL_MS = 60000;
+const PRESENCE_TTL_MS = 60000;
 let socket = null;
 let presence = null;
 let frameAt = 0;
@@ -83,8 +83,4 @@ export function stopLanyard() {
 
 export function presenceSnapshot() {
   return socket?.readyState === 1 && Date.now() - frameAt < PRESENCE_TTL_MS ? presence : null;
-}
-
-export function lanyardStatus() {
-  return { subscribed: started, connected: socket?.readyState === 1, lastFrame: frameAt || null };
 }

@@ -28,6 +28,6 @@ export function usePortfolio() {
   }, []);
 
   const { live, connected } = useLiveState();
-  const { retryLyrics, ...lyricsState } = useTrackLyrics(live?.nowPlaying ?? null);
-  return { profile, live: live ? { ...live, ...lyricsState } : null, repos, connected, retryLyrics };
+  const lyricsState = useTrackLyrics(live?.nowPlaying ?? null);
+  return { profile, live: live ? { ...live, ...lyricsState } : null, repos, connected };
 }
